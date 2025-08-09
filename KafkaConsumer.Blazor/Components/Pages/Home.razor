@@ -1,0 +1,60 @@
+﻿@page "/"
+@using KafkaConsumer.Blazor.Services
+
+@inject KafkaConsumerService KafkaConsumer
+
+<PageTitle>Kafka Consumer</PageTitle>
+
+<h1>Consumidor Kafka em Blazor</h1>
+<p>Status: @KafkaConsumer.CurrentStatus</p>
+
+@if (KafkaConsumer.Orders.Any())
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID do Pedido</th>
+                <th>Produto</th>
+                <th>Preço</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in KafkaConsumer.Orders)
+            {
+                <tr>
+                    <td>@order.OrderId</td>
+                    <td>@order.ProductName</td>
+                    <td>@order.Price.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>Aguardando mensagens do Kafka...</p>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        KafkaConsumer.OnOrderReceived += OnOrderReceived;
+        KafkaConsumer.OnStatusChanged += OnStatusChanged;
+    }
+
+    private async void OnOrderReceived()
+    {
+        await InvokeAsync(() => StateHasChanged());
+    }
+
+    private async void OnStatusChanged()
+    {
+        await InvokeAsync(() => StateHasChanged());
+    }
+
+    public void Dispose()
+    {
+        KafkaConsumer.OnOrderReceived -= OnOrderReceived;
+        KafkaConsumer.OnStatusChanged -= OnStatusChanged;
+    }
+}
